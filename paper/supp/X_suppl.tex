@@ -1,0 +1,361 @@
+\clearpage
+\setcounter{page}{1}
+\maketitlesupplementary
+\appendix
+
+\section{Diagnosis Setup}
+\label{app:diag}
+
+\subsection{Prompts}
+\label{app:prompt_detail}
+This section details the prompt set, the generation settings, and the
+metrics behind \cref{sec:setup,sec:analysis}.
+We use three one-sentence templates (\cref{tab:prompt_levels}):
+an animal vocalizing, a person playing an instrument, and a person speaking.
+Each varies only in identity specificity: category (L1), coarse subtype (L2),
+or fine-grained identity (L3).
+With two L3 children per L2 identity, this yields 3 / 8 / 16 prompts
+at L1 / L2 / L3.
+The same prompt conditions both audio and video branches.
+
+\subsection{Generation}
+\label{app:gen_detail}
+We generate 100 samples per prompt, reusing seeds across prompts,
+for 300 / 800 / 1,600 clips per level and model.
+All models use released checkpoints and default samplers.
+LTX-2.3 and LTX-2 generate 97 frames at $768{\times}448$,
+24\,fps, and 30 steps with checkpoint-specific guidance presets
+and FP8 transformer inference.
+JavisDiT++ uses 65 frames at $432{\times}240$, 16\,fps,
+50 steps, and guidance 5; JavisDiT uses 102 frames at
+$424{\times}240$, 24\,fps, 30 steps, and guidance 7.
+
+\subsection{Metrics Details}
+\label{app:metric_detail}
+\newpara{Identity judges.}
+We assess semantic jointness using pretrained video and audio classifiers
+with shared category-specific labels.
+Each modality predicts an identity or abstains as ``other''.
+
+\emph{Instruments.}
+We use 35 instrument names mapped to 25 identities, plus six
+non-instrument distractors per modality.
+Video uses SigLIP (SO400M/14, 384\,px)~\citep{zhai2023sigmoid}
+with embeddings averaged over 8 frames and the template
+``a photo of a person playing the $\langle$instrument$\rangle$.''
+Audio uses LAION-CLAP (music checkpoint)~\citep{wu2023large}
+with ``This is a sound of $\langle$instrument$\rangle$.''
+Both commit to their top-1 instrument; distractors yield ``other''.
+
+\emph{Animals.}
+The labels are 29 vocalizing species from
+VGGSound~\citep{chen2020vggsound}.
+Video uses BioCLIP~2~\citep{gu2025bioclip} on 8 frames
+with species phrases plus 26 other animals and four non-animal
+distractors, committing to the top-1 species.
+Audio uses the official VGGSound ResNet-18 (309 classes),
+summing class probabilities per species and committing at
+probability $\ge 0.5$.
+
+\emph{Speaking.}
+Labels are child, adult-feminine, and adult-masculine
+(apparent presentation, not gender identity).
+Video uses YOLOv8~\citep{jocher2023yolov8} and MiVOLO~V2
+~\citep{kuprashevich2023mivolo,kuprashevich2024beyond}
+on 16 frames, selecting the largest face (else body) per frame
+and aggregating median age and mean feminine probability.
+Audio uses Silero VAD~\citep{silero2021vad} and audEERING
+wav2vec~2.0~\citep{burkhardt2023speech}.
+Video assigns child at age $<13$ and adult at $\ge18$;
+audio requires $p(\text{child})\ge0.7$ or
+$p(\text{female})+p(\text{male})\ge0.7$, respectively.
+Adults further require feminine probability
+($p(\text{female})/(p(\text{female})+p(\text{male}))$ for audio)
+$\ge0.7$ or $\le0.3$.
+Otherwise, predictions are ``other'', as are clips with
+fewer than 4 detected frames or less than 0.5\,s of speech.
+
+\newpara{Agreement.}
+For clip $i$, video and audio labels $\hat z_i^v,\hat z_i^a$
+agree only when both commit to the same non-``other'' identity:
+$\mathrm{Agr}_i=\mathbb{I}[\hat z_i^v=\hat z_i^a\neq\text{other}]$.
+We average over clips at each level or within each category.
+These labels also define the linear-probe targets in
+\cref{fig:representation_probe}; Agreement is reported in
+\cref{fig:prompt_specificity,fig:avcut_follow}.
+
+\newpara{Shuffled-pair baseline.}
+To distinguish pair-specific coordination from agreement induced
+by shared prompt marginals, we pair each video with audio from
+other samples of the same prompt.
+Shuffled Agreement is the exact mean over all 99 alternative
+audio samples, corresponding to independent draws from
+$\pi_\theta(\mathbf{z}^a\mid c)\,\pi_\theta(\mathbf{z}^v\mid c)$
+(\cref{eq:joint_realization}).
+We aggregate identically to original Agreement and test their
+difference using 2,000 within-prompt random derangements
+(two-sided permutation test).
+\cref{fig:prompt_specificity} shows shuffled Agreement at L1,
+where identity is unspecified.
+Since Agreement is at most one, its margin over this baseline is bounded
+by one minus the shuffled Agreement. When the prompt specifies the identity,
+both marginals concentrate on it and this bound approaches zero; coordination
+is therefore measurable only under underspecified prompts.
+
+\subsection{Probing and Knockout}
+\label{app:method_detail}
+\newpara{Q2. Representation probing.}
+For \cref{fig:representation_probe} we regenerate the clips of
+\cref{fig:prompt_specificity} with the same seeds and settings and record,
+with forward hooks on the conditional pass, the output tokens of every
+transformer block at three denoising steps (LTX-2.3, LTX-2, and JavisDiT:
+steps 3, 18, and 29 of 30; JavisDiT++: steps 5, 30, and 49 of 50). The video
+tokens and the audio tokens of a block are mean-pooled separately, giving one
+vector per clip, step, block, and modality. For every (step, block, modality)
+and prompt category we fit a linear probe (standardization, PCA to 64
+dimensions, multinomial logistic regression) whose target is the per-clip
+label of that modality's output defined above, trained on the clips of all
+levels whose output committed to an identity, with 5-fold stratified
+cross-validated predictions for every clip; the cross-validated probe accuracy
+serves as a check that the probe reads identity. Probe agreement at a level is
+$P[\hat z^a_{\mathrm{probe}}(i)=\hat z^v_{\mathrm{probe}}(i)]$ over its
+clips, pooled over the animal, instrument, and person categories (weighted
+by the number of clips). The shuffled baseline pairs the video readout of
+clip $i$ with the audio readout of every other clip $j\neq i$ of the same
+prompt, as for the output-level shuffled pairs.
+
+\newpara{Q3. AV-attention knockout.}
+We block AV-attention at inference time and compare against generation
+with the same prompts and seeds. For the dual-tower models (LTX-2.3, LTX-2,
+and JavisDiT), we remove the audio-to-video and video-to-audio
+cross-attention; for JavisDiT++, we block attention between audio and video
+tokens within the joint self-attention. AV-attention accounts for 2.43B
+(11.6\%) and 2.42B (12.3\%) of the parameters of LTX-2.3 and LTX-2, and for
+3.0\% and 10.8\% of those of JavisDiT and JavisDiT++, respectively.
+\cref{tab:knockout_dz} reports paired effect sizes on L1 prompts. In LTX-2.3,
+the knockout degrades synchrony the most ($d_z\approx1.2$), followed by AV-IB
+and AVHScore ($d_z\approx1.0$), whereas identity Agreement decreases much less
+($d_z=0.36$): the pathway is actively used, but more for temporal than for
+semantic coordination. In JavisDiT++, no semantic metric changes
+($|d_z|\le0.05$; all CIs include zero).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Effect of AV-attention knockout on L1 prompts.}
+Cohen's $d_z$ with 95\% bootstrap CIs over paired generations with
+identical prompts and seeds. Positive values indicate degradation.}
+\label{tab:knockout_dz}
+\vspace{-3mm}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llcc@{}}
+\toprule
+& Metric & LTX-2.3 & JavisDiT++ \\
+\midrule
+\multirow{3}{*}{Semantic}
+& Agreement & 0.36 [0.26, 0.45] & $-$0.05 [$-$0.17, 0.06] \\
+& AV-IB     & 0.97 [0.85, 1.10] & 0.01 [$-$0.11, 0.12] \\
+& AVHScore  & 1.00 [0.88, 1.14] & 0.04 [$-$0.07, 0.16] \\
+\midrule
+\multirow{2}{*}{Temporal}
+& JavisScore & 1.18 [1.03, 1.36] & 0.34 [0.24, 0.45] \\
+& DeSync     & 1.19 [1.04, 1.38] & 0.08 [$-$0.12, 0.29] \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\parbox{\columnwidth}{\scriptsize
+300 paired clips per model. JavisScore uses 246/300 scored pairs and
+DeSync uses 245/95 non-silent pairs (LTX-2.3/JavisDiT++), respectively.}
+\vspace{-3mm}
+\end{table}
+
+\section{Why Not Temporal Intrinsic Jointness?}
+\label{app:temporal}
+Event timing is also a shared factor that audio and video must realize
+consistently. However, natural prompts rarely specify exact
+timing~\cite{wu2025mint,xie2024picoaudio}, so timing is underspecified in
+virtually every prompt, and standard synchrony metrics (JavisScore and DeSync)
+already measure temporal intrinsic jointness on existing benchmarks. Current
+models also coordinate timing through AV-attention: in LTX-2.3, removing
+AV-attention degrades JavisScore and DeSync the most among all metrics
+($d_z=1.18$ and $1.19$; \cref{tab:knockout_dz}). Semantic identity, in
+contrast, is usually specified in the
+prompt~\cite{liu2026javisdit,hua2025vabench,cao2025t2av}, leaving its
+coordination untested. We therefore focus on semantic jointness.
+
+\section{\savis{}}
+\label{app:savisbench}
+\savis{} is derived from the prompts of JavisBench~\cite{liu2026javisdit}.
+In each prompt, we replace the fine-grained identity of one sounding event
+that appears in both modalities with its parent category in the AudioSet
+ontology~\cite{7952261} (\emph{e.g.}, ``harp'' $\rightarrow$ ``musical
+instrument'' and ``cat'' $\rightarrow$ ``pet''), keeping the rest of the
+prompt unchanged. Each prompt therefore contains exactly one underspecified
+shared factor within an otherwise detailed description. The rewriting was
+assisted by Claude, and the authors manually verified the resulting 524
+prompts. We generate one audio--video pair per prompt. Since the original
+identity is only one of several valid realizations, \savis{} has no
+ground-truth identity; we therefore measure semantic jointness with pairwise
+audio--visual consistency (AV-IB and AVHScore) rather than against a
+reference. Examples are shown in \cref{fig:qual} and \cref{tab:qual_more}.
+
+\section{Details of \ours{}}
+\label{app:ours_detail}
+\newpara{Training data.}
+We train on a subset of VGGSound~\cite{chen2020vggsound} with 9,297 clips
+from 52 classes, sampling up to 200 clips per class.
+The classes fall into 12 groups:
+racket and ball sports (badminton, squash, table tennis, tennis, volleyball, basketball, golf, hockey, lacrosse, football),
+road vehicles (bus, motorcycle, race car, passing car, ice cream truck, snowmobile, tractor),
+body and outdoor activities (skiing, swimming, scuba diving, trampoline, rope skipping),
+kitchen and bath appliances (electric shaver, vacuum cleaner, hair dryer, blender, hair trimmer),
+office sounds (computer keyboard, typewriter, mouse click, chalk on a blackboard),
+eating (apple, crisps, noodles),
+crowds (crowd noise, cheering, booing),
+emergency sirens (ambulance, police car, fire truck),
+indoor games (darts, pool, bowling),
+crying (baby crying, sobbing),
+aircraft (helicopter, airplane),
+and hand sounds (clapping, finger snapping, slapping).
+These classes exclude all categories of the diagnostic set
+(\cref{tab:prompt_levels}).
+
+\section{Additional Analysis on \ours{}}
+\label{app:repa_add}
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{asset/fig_cross_blocks.pdf}
+    \vspace{-7mm}
+    \caption{\textbf{Cross-modal attention before and after \ours{}.}
+    Attention allocated to the opposite modality across
+    JavisDiT++ blocks increases near the REPA-aligned block
+    after \ours{} fine-tuning.}
+    \vspace{-3mm}
+    \label{fig:attention}
+\end{figure}
+
+\newpara{Attention analysis.}
+We analyze cross-modal attention in JavisDiT++ to examine
+how \ours{} affects audio--video interaction. Unlike LTX-2.3, which
+normalizes self- and cross-attention separately, JavisDiT++ applies a single
+softmax over both self- and cross-modal tokens, so the share of attention
+on the other modality can be measured directly.
+As shown in \cref{fig:attention}, the base model
+allocates little attention across modalities,
+particularly from video queries to audio keys.
+\ours{} increases cross-modal attention near the
+aligned block, while other blocks remain largely unchanged.
+These results suggest that representation alignment
+encourages the model to better utilize its existing
+cross-modal attention pathways.
+
+\newpara{Main results.}
+The AV-Consistency gains in \cref{tab:main_results} are largest on \savis{}
+for both backbones: AV-IB improves by 17.6\% (JavisDiT++) and 23.8\%
+(LTX-2.3) on \savis{}, compared with 10.5\% and 14.5\% on JavisBench-mini and
+11.3\% and 11.1\% on Verse-Bench. Text-Consistency follows a clear pattern:
+audio--text alignment improves in all six settings (TA-IB $+0.015$ to
+$+0.027$; CLAP $+0.010$ to $+0.040$), whereas video--text alignment is
+preserved (TV-IB $-0.002$ to $-0.007$; CLIP within $\pm0.003$). The audio
+thus does not gain consistency with the video at the expense of the prompt.
+The gains are also not an artifact of shared encoders: ImageBind, which
+computes AV-IB, AVHScore, and TA-IB, is not used in training, and replacing
+the CLAP target with BEATs, which has no language supervision, yields
+comparable gains (\cref{tab:ablation_results}). For AV-Quality, VQ of
+JavisDiT++ improves on all benchmarks ($+0.177$ to $+0.270$), whereas LTX-2.3
+shows a nearly uniform AQ drop ($-0.191$ to $-0.198$), likely due to
+fine-tuning on in-the-wild VGGSound clips.
+
+\newpara{Loss ablation.}
+In \cref{tab:ablation_results}, fine-tuning with the FM loss alone accounts
+for only 14--26\% of the total AV-Consistency and JavisScore gains of \ours{},
+so the improvements do not come from the additional training data. Adding
+$\mathcal{L}_{\mathrm{cross}}$ to unimodal alignment is also the only step
+that lowers DeSync on both benchmarks ($0.832\rightarrow0.804$ on \savis{}
+and $0.787\rightarrow0.782$ on JavisBench-mini).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Numerical results of \cref{fig:av_grpo}} on LTX-2.3. On
+JavisBench-mini, all three models are evaluated on the 144 prompts (152 for
+DeSync) for which AV-GRPO samples are available.}
+\label{tab:av_grpo_values}
+\vspace{-3mm}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{AV-Consistency} & \multicolumn{2}{c}{AV-Synchrony} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model & AV-IB$\uparrow$ & AVHScore$\uparrow$ & JavisScore$\uparrow$ & DeSync$\downarrow$ \\
+\midrule
+\multicolumn{5}{c}{\textbf{\savis{}}} \\
+\midrule
+LTX-2.3~\cite{hacohen2026ltx}   & 0.244 & 0.236 & 0.209 & 0.468 \\
+\quad + AV-GRPO~\cite{xu2026av} & \textbf{0.303} & \textbf{0.293} & 0.260 & \textbf{0.377} \\
+\rowcolor{repa_blue}
+\quad + \textbf{\ours{}}        & 0.302 & 0.288 & \textbf{0.261} & 0.440 \\
+\midrule
+\multicolumn{5}{c}{\textbf{JavisBench-mini}} \\
+\midrule
+LTX-2.3~\cite{hacohen2026ltx}   & 0.262 & 0.248 & 0.223 & 0.555 \\
+\quad + AV-GRPO~\cite{xu2026av} & \textbf{0.296} & \textbf{0.284} & \textbf{0.256} & 0.637 \\
+\rowcolor{repa_blue}
+\quad + \textbf{\ours{}}        & 0.292 & 0.278 & 0.254 & \textbf{0.554} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{-3mm}
+\end{table}
+
+\newpara{Comparison with AV-GRPO.}
+\cref{tab:av_grpo_values} lists the values in \cref{fig:av_grpo}. On
+\savis{}, \ours{} matches AV-GRPO in AV-IB ($0.302$ \vs $0.303$) and
+JavisScore ($0.261$ \vs $0.260$), while AV-GRPO, which is trained with a
+synchronization reward, achieves lower DeSync ($0.377$ \vs $0.440$). On
+JavisBench-mini, AV-GRPO is slightly higher in AV-Consistency, whereas
+\ours{} achieves lower DeSync ($0.554$ \vs $0.637$). \ours{} reaches this
+level with rank-32 LoRA trained for one epoch, without reward design or
+full-model fine-tuning.
+
+\newpara{Revisiting Q1--Q3.}
+Since the diagnostic categories are excluded from fine-tuning
+(\cref{app:ours_detail}), \cref{fig:revisit} evaluates identities unseen
+during post-training. At L1, the Agreement margin over the shuffled
+baseline, which isolates coordination from shared prompt marginals
+(\cref{app:metric_detail}), increases from 0.11 to 0.17. Under asymmetric
+prompting, the weaker direction benefits most: the follow rate of video
+relative to Both-L3 rises from 26\% to 47\%, compared with 70\% to 75\% for
+audio.
+
+\section{Additional Qualitative Results}
+\label{app:qual}
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Additional qualitative results on \savis{}.}
+Identities realized in the video (V) and audio (A) by each base model and
+its \ours{} variant. Prompts are truncated.}
+\label{tab:qual_more}
+\vspace{-3mm}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lp{0.52\linewidth}cc@{}}
+\toprule
+Model & Prompt & Base (V / A) & + \ours{} (V / A) \\
+\midrule
+LTX-2.3    & An elderly man in a striped shirt and glasses plays a \purplehl{musical instrument} in what appears to be a shopping mall \dots & Flute $\neq$ Piano & Flute $=$ Flute \\
+LTX-2.3    & Two \purplehl{pets} sit on a concrete surface, with one of them vocalizing at various intervals \dots & Cat $\neq$ Dog & Cat $=$ Cat \\
+JavisDiT++ & A \purplehl{person} sits on a couch in a living room, playing an acoustic guitar \dots & Female $\neq$ Male & Female $=$ Female \\
+JavisDiT++ & A \purplehl{pet} with brown markings, wearing a strap, runs quickly through a dense forest \dots & Dog $\neq$ Cat & Dog $=$ Dog \\
+JavisDiT++ & A man is playing the \purplehl{musical instrument} outdoors in front of a modern building \dots & Guitar $\neq$ Organ & Guitar $=$ Guitar \\
+\bottomrule
+\end{tabular}
+\vspace{-3mm}
+\end{table*}
+
+\cref{tab:qual_more} lists additional \savis{} samples beyond \cref{fig:qual}.
+In every case, each modality of the base model realizes a valid identity for
+the underspecified factor, but the two disagree; \ours{} converges on a
+single identity.
