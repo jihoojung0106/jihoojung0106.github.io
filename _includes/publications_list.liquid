@@ -6,11 +6,16 @@
   document.addEventListener('DOMContentLoaded', function () {
     var list = document.querySelector('.publications');
     var filter = document.querySelector('.publications-filter');
+    var title = document.querySelector('.publications-title');
     if (!list || !filter) return;
 
     var entries = Array.prototype.slice.call(list.querySelectorAll('.row[data-selected]'));
 
     function applyFilter(mode) {
+      if (title) {
+        title.textContent = mode === 'selected' ? 'Selected Publications' : 'All Publications';
+      }
+
       filter.querySelectorAll('button[data-filter]').forEach(function (b) {
         var active = b.dataset.filter === mode;
         b.classList.toggle('active', active);
