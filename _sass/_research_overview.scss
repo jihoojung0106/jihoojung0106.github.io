@@ -62,29 +62,18 @@ $ro-line-w: 1.5px;
     clear: both;
   }
 
+  .ro-intro {
+    margin: 0 0 1.25rem;
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+
   .ro-tagline {
-    margin: 0 0 1.1rem;
     font-size: 1.05rem;
     font-weight: 500;
-    line-height: 1.5;
-  }
 
-  // when a description follows, it takes over the space before the boxes
-  .ro-tagline:has(+ .ro-desc) {
-    margin-bottom: 0.6rem;
-  }
-
-  .ro-desc {
-    margin: 0 0 1.25rem;
-
-    p {
-      margin: 0 0 0.5rem;
-      font-size: 0.95rem;
-      line-height: 1.65;
-
-      &:last-child {
-        margin-bottom: 0;
-      }
+    &::after {
+      content: " ";
     }
   }
 

@@ -8,15 +8,15 @@
   {%- if ro.title -%}
     <h2 id="{{ ro.title | slugify }}">{{ ro.title }}</h2>
   {%- endif -%}
-  {%- if ro.tagline -%}
-    <p class="ro-tagline">{{ ro.tagline }}</p>
-  {%- endif -%}
-  {%- if ro.description -%}
-    <div class="ro-desc">
+  {%- if ro.tagline or ro.description -%}
+    <p class="ro-intro">
+      {%- if ro.tagline -%}
+        <span class="ro-tagline">{{ ro.tagline }}</span>
+      {%- endif -%}
       {%- for paragraph in ro.description -%}
-        <p>{{ paragraph }}</p>
+        <span class="ro-desc">{{ paragraph }}</span>
       {%- endfor -%}
-    </div>
+    </p>
   {%- endif -%}
   <div class="ro-flow">
     {%- for stage in ro.stages -%}
