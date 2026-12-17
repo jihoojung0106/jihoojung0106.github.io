@@ -23,6 +23,12 @@
     }
   }
 
+  // venue abbreviation in the venue line, e.g. "(ICLR)" (wrapped in _layouts/bib.liquid)
+  .periodical strong.venue-abbr {
+    font-weight: 700;
+    color: var(--global-theme-color);
+  }
+
   h2.bibliography {
     color: var(--global-divider-color);
     border-top: 1px solid var(--global-divider-color);
