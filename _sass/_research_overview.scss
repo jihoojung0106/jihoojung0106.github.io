@@ -6,10 +6,10 @@
  ******************************************************************************/
 
 :root {
-  --ro-foundation: #d9822b;
-  --ro-core: var(--global-theme-color);
-  --ro-agent: #3d9a73;
-  --ro-world: #d94f8a;
+  --ro-foundation: #4f73c9;
+  --ro-core: #d94f8a;
+  --ro-agent: #d9822b;
+  --ro-world: #3d9a73;
   --ro-box-bg: #ffffff;
   --ro-border: rgba(16, 24, 40, 0.12);
   --ro-line: #b9bfc8;
@@ -17,9 +17,10 @@
 }
 
 html[data-theme="dark"] {
-  --ro-foundation: #f0a35e;
-  --ro-agent: #6cc39d;
-  --ro-world: #f08bb8;
+  --ro-foundation: #82a7ec;
+  --ro-core: #f08bb8;
+  --ro-agent: #f0a35e;
+  --ro-world: #6cc39d;
   --ro-box-bg: transparent;
   --ro-border: rgba(255, 255, 255, 0.14);
   --ro-line: #6b7280;
