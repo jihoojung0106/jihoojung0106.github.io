@@ -31,9 +31,9 @@ I am currently a first-year Ph.D. student at [MMAI lab](https://mmai.io/), advis
 - Korea Advanced Institute of Science and Technology (**KAIST**), South Korea (Sep. 2026 -)
   - Ph.D. in Artificial Intelligence (Advisor: [Prof. Joon Son Chung](https://mm.kaist.ac.kr/joon/))
 
-- Korea Advanced Institute of Science and Technology (**KAIST**), South Korea (Aug. 2024 - Aug. 2026)
+- Korea Advanced Institute of Science and Technology (**KAIST**), South Korea (Sep. 2024 - Aug. 2026)
   - M.S. in Electrical Engineering (Advisor: [Prof. Joon Son Chung](https://mm.kaist.ac.kr/joon/))
 
-- **Seoul National University**, South Korea (Mar. 2019 - Jul. 2024)
+- **Seoul National University**, South Korea (Mar. 2019 - Aug. 2024)
   - B.S. in Economics and Computer Science (double major)
   - Summa cum laude
