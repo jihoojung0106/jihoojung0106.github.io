@@ -8,12 +8,12 @@
     var filter = document.querySelector('.publications-filter');
     if (!list || !filter) return;
 
-    var entries = Array.prototype.slice.call(list.querySelectorAll('.row[data-first-author]'));
+    var entries = Array.prototype.slice.call(list.querySelectorAll('.row[data-selected]'));
 
     // clicking anywhere on the pill flips between the two modes
     filter.addEventListener('click', function () {
       var current = filter.querySelector('button[data-filter].active');
-      var mode = current && current.dataset.filter === 'all' ? 'first-author' : 'all';
+      var mode = current && current.dataset.filter === 'all' ? 'selected' : 'all';
 
       filter.querySelectorAll('button[data-filter]').forEach(function (b) {
         var active = b.dataset.filter === mode;
@@ -23,7 +23,7 @@
 
       entries.forEach(function (row) {
         var item = row.closest('li') || row;
-        var hide = mode === 'first-author' && row.dataset.firstAuthor !== 'true';
+        var hide = mode === 'selected' && row.dataset.selected !== 'true';
         item.style.display = hide ? 'none' : '';
       });
     });
