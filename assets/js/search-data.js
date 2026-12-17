@@ -461,6 +461,6 @@ ninja.data = [{
         title: 'CV',
         section: 'Socials',
         handler: () => {
-          window.open("https://drive.google.com/file/d/159aOPFkKq9hf1JuEEOV4PM2mrhact8IB/view?usp=sharing", "_blank");
+          window.open("https://drive.google.com/file/d/1oQHX7gy06724s11p_RtCwy3XSjpQrmmJ/view?usp=sharing", "_blank");
         },
       },];
