@@ -1,0 +1,49 @@
+# Research overview shown on the about page (_includes/research_overview.liquid).
+# Stages run left to right (top to bottom on phones). A stage with two nodes is drawn as a fork.
+# All boxes are the same width and only as tall as their content.
+#   accent: color of the box's icon and paper tags (foundation, core, agent, world;
+#           see _sass/_research_overview.scss)
+#   icon:   Font Awesome 6 classes, e.g. "fa-solid fa-robot"
+#   papers: BibTeX keys from _bibliography/papers.bib; each becomes a tag like "C2 · ICML '26"
+#           that links to the paper in the publication list.
+
+title: Research Trajectory
+
+# HTML is allowed here: "ro-hl ro-hl--<accent>" colors a phrase like that box.
+tagline: >-
+  Hear the world: Toward embodied intelligence that
+  <span class="ro-hl ro-hl--core">understands reality</span>,
+  <span class="ro-hl ro-hl--agent">interacts with humans</span>, and
+  <span class="ro-hl ro-hl--world">models the world</span> through
+  <span class="ro-hl ro-hl--foundation">sound</span> and beyond.
+
+# Paragraphs under the tagline, one list item per paragraph.
+description:
+  - The world does not stop at the edge of our vision. Sound reveals events beyond sight, tells us what is unfolding around us, and provides a natural channel for human interaction. My research places audio at the heart of multimodal intelligence, integrating vision and other modalities to build embodied agents and robots that understand their surroundings, interact naturally with humans, and model the dynamics of the physical world.
+
+stages:
+  - nodes:
+      - title: Audio Processing
+        accent: foundation
+        icon: fa-solid fa-wave-square
+        topics: [Source Separation, Signal Processing]
+        papers: [jung2026unmixx]
+
+  - nodes:
+      - title: Audio-Visual LLMs
+        accent: core
+        icon: fa-solid fa-brain
+        topics: [Omni-LLMs, Multimodality]
+        papers: [jung2026probing, jung2026binding, jung2026ordinal]
+
+  - nodes:
+      - title: Audio-Visual Real-World Agents
+        accent: agent
+        icon: fa-solid fa-robot
+        topics: [Human-AI Interaction, Embodiment, 3D Spatial Audio]
+        papers: [jung2026omnismarthome]
+      - title: Audio-Visual World Modeling
+        accent: world
+        icon: fa-solid fa-earth-asia
+        topics: [Audio-Video Joint Generation]
+        papers: [jung2026beyond]

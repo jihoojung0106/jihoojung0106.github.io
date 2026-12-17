@@ -37,3 +37,5 @@ I am currently a first-year Ph.D. student at [MMAI lab](https://mmai.io/), advis
 - **Seoul National University**, South Korea (Mar. 2019 - Aug. 2024)
   - B.S. in Economics and Computer Science (double major)
   - Summa cum laude
+
+{% include research_overview.liquid %}

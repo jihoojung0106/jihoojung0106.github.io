@@ -1,0 +1,330 @@
+/*******************************************************************************
+ * Research overview flow (about page)
+ * Markup: _includes/research_overview.liquid · Content: _data/research_overview.yml
+ * Equal-width boxes joined by thin connectors, left to right from 768px up;
+ * stacked with down arrows below that.
+ ******************************************************************************/
+
+:root {
+  --ro-foundation: #d9822b;
+  --ro-core: var(--global-theme-color);
+  --ro-agent: #3d9a73;
+  --ro-world: #8066c4;
+  --ro-box-bg: #ffffff;
+  --ro-border: rgba(16, 24, 40, 0.12);
+  --ro-line: #b9bfc8;
+  --ro-ink-mix: #000000; // accents are darkened by this for small text
+}
+
+html[data-theme="dark"] {
+  --ro-foundation: #f0a35e;
+  --ro-agent: #6cc39d;
+  --ro-world: #a898e3;
+  --ro-box-bg: transparent;
+  --ro-border: rgba(255, 255, 255, 0.14);
+  --ro-line: #6b7280;
+  --ro-ink-mix: #ffffff;
+}
+
+$ro-connector: 1.75rem; // width of the connector columns
+$ro-gap: 0.75rem; // space between the fork's two boxes
+$ro-line-w: 1.5px;
+
+.ro-accent--foundation,
+.ro-hl--foundation {
+  --c: var(--ro-foundation);
+}
+.ro-accent--core,
+.ro-hl--core {
+  --c: var(--ro-core);
+}
+.ro-accent--agent,
+.ro-hl--agent {
+  --c: var(--ro-agent);
+}
+.ro-accent--world,
+.ro-hl--world {
+  --c: var(--ro-world);
+}
+
+@mixin ro-arrowhead($color) {
+  border-left: 6px solid $color;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+
+.research-overview {
+  clear: both;
+  margin-bottom: 0;
+
+  .ro-tagline {
+    margin: 0 0 1.1rem;
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+
+  // when a description follows, it takes over the space before the boxes
+  .ro-tagline:has(+ .ro-desc) {
+    margin-bottom: 0.6rem;
+  }
+
+  .ro-desc {
+    margin: 0 0 1.25rem;
+
+    p {
+      margin: 0 0 0.5rem;
+      font-size: 0.95rem;
+      line-height: 1.65;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  .ro-hl {
+    color: color-mix(in srgb, var(--c) 82%, var(--ro-ink-mix));
+  }
+
+  // ---- boxes ----------------------------------------------------------------
+
+  .ro-box {
+    --ink: color-mix(in srgb, var(--c) 78%, var(--ro-ink-mix));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.6rem 0.85rem;
+    border: 1px solid var(--ro-border);
+    border-radius: 10px;
+    background: var(--ro-box-bg);
+    transition: border-color 0.2s ease;
+
+    &:hover {
+      border-color: color-mix(in srgb, var(--c) 55%, transparent);
+    }
+  }
+
+  .ro-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--global-text-color);
+  }
+
+  .ro-icon {
+    flex: none;
+    font-size: 0.8rem;
+    color: var(--ink);
+  }
+
+  .ro-topics {
+    margin-top: 0.15rem;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--global-text-color-light);
+  }
+
+  .ro-topic {
+    white-space: nowrap;
+    color: inherit; // the theme colors every span with the main text color
+  }
+
+  .ro-papers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-top: 0.45rem;
+
+    // each tag comes wrapped in jekyll-scholar's <ol><li>; let the links lay out directly
+    ol.bibliography,
+    ol.bibliography li {
+      display: contents;
+    }
+  }
+
+  .ro-paper {
+    padding: 0.05rem 0.4rem;
+    border-radius: 5px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--c) 11%, transparent);
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+
+    &:hover {
+      text-decoration: none;
+      color: #fff;
+      background: var(--c);
+    }
+  }
+
+  // ---- connectors -----------------------------------------------------------
+
+  .ro-arrow {
+    position: relative;
+    align-self: center;
+    height: 8px;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 4px;
+      right: 5px;
+      height: $ro-line-w;
+      margin-top: -0.75px;
+      background: var(--ro-line);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      @include ro-arrowhead(var(--ro-line));
+    }
+  }
+
+  // ---- wide screens: left to right ------------------------------------------
+
+  @media (min-width: 768px) {
+    // every column the same width; each box only as tall as its content, centered on the row
+    .ro-flow {
+      display: flex;
+      align-items: center;
+    }
+
+    .ro-flow > .ro-box,
+    .ro-fork {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .ro-arrow {
+      flex: 0 0 $ro-connector;
+    }
+
+    // a fork's two branches share one height, so the junction sits exactly between them;
+    // the fork column is a little wider so its longer titles stay on one line
+    // (boxes keep their padding before sharing the rest, so 1.3 here ends up about 1.15x their width)
+    .ro-fork {
+      flex-grow: 1.3;
+      display: grid;
+      grid-auto-rows: 1fr;
+      row-gap: $ro-gap;
+    }
+
+    // into a fork: the line stops at the junction in the middle of the connector column
+    .ro-arrow--to-fork {
+      &::before {
+        right: 50%;
+      }
+
+      &::after {
+        display: none;
+      }
+    }
+
+    // each branch draws its own elbow from the junction, plus an arrowhead
+    .ro-box--branch {
+      &::before {
+        content: "";
+        position: absolute;
+        left: calc(-0.5 * #{$ro-connector} - 1px);
+        width: calc(0.5 * #{$ro-connector} - 6px);
+        border: 0 solid var(--ro-line);
+        border-left-width: $ro-line-w;
+        pointer-events: none;
+      }
+
+      &.ro-box--branch-top::before {
+        top: calc(50% - 0.75px);
+        bottom: calc(-0.5 * #{$ro-gap} - 1px);
+        border-top-width: $ro-line-w;
+        border-top-left-radius: 8px;
+      }
+
+      &.ro-box--branch-bottom::before {
+        top: calc(-0.5 * #{$ro-gap} - 1px);
+        bottom: calc(50% - 0.75px);
+        border-bottom-width: $ro-line-w;
+        border-bottom-left-radius: 8px;
+      }
+
+      &::after {
+        content: "";
+        position: absolute;
+        top: calc(50% - 4px);
+        left: -7px;
+        pointer-events: none;
+        @include ro-arrowhead(var(--ro-line));
+      }
+    }
+  }
+
+  // ---- narrow screens: stacked ----------------------------------------------
+
+  @media (max-width: 767.98px) {
+    .ro-flow,
+    .ro-fork {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .ro-arrow {
+      width: 8px;
+      height: 1.25rem;
+      margin: 0 auto;
+
+      &::before {
+        top: 0;
+        bottom: 5px;
+        left: 50%;
+        right: auto;
+        width: $ro-line-w;
+        height: auto;
+        margin: 0 0 0 -0.75px;
+      }
+
+      &::after {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: auto;
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 6px solid var(--ro-line);
+        border-bottom: 0;
+      }
+    }
+  }
+}
+
+// tags in the overview jump to the paper; keep it clear of the fixed navbar and flash it
+.publications [id] {
+  scroll-margin-top: 5rem;
+}
+
+.publications .row:has(> :target) {
+  border-radius: 8px;
+  animation: ro-target-flash 2.4s ease-out;
+}
+
+@keyframes ro-target-flash {
+  0%,
+  30% {
+    background-color: color-mix(in srgb, var(--global-theme-color) 16%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}

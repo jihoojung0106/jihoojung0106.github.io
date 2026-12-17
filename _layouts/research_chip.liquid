@@ -1,0 +1,11 @@
+---
+---
+{%- comment -%}
+  jekyll-scholar template for one paper tag in the research overview
+  (see _includes/research_overview.liquid): "C2 · ICML '26" for venues, "P3 · Preprint" for preprints.
+{%- endcomment -%}
+{%- assign ro_label_type = entry.pub_label | slice: 0, 1 -%}
+<a class="ro-paper" href="#{{ entry.key }}" title="{{ entry.title | strip_html | escape }}">
+  {{- entry.pub_label }} ·
+  {% if ro_label_type == 'P' %}Preprint{% else %}{{ entry.abbr }} &rsquo;{{ entry.year | slice: 2, 2 }}{% endif -%}
+</a>

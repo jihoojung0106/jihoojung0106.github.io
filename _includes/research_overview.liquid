@@ -1,0 +1,72 @@
+{%- comment -%}
+  Research overview flow. Content lives in _data/research_overview.yml.
+  It is included from about.md (Markdown): keep it free of blank lines so kramdown passes it through as one HTML block.
+  Boxes share one width and size to their content; a fork's boxes are wrapped in .ro-fork so its two branches match each other.
+{%- endcomment -%}
+{%- assign ro = site.data.research_overview -%}
+<div class="research-overview">
+  {%- if ro.title -%}
+    <h2 id="{{ ro.title | slugify }}">{{ ro.title }}</h2>
+  {%- endif -%}
+  {%- if ro.tagline -%}
+    <p class="ro-tagline">{{ ro.tagline }}</p>
+  {%- endif -%}
+  {%- if ro.description -%}
+    <div class="ro-desc">
+      {%- for paragraph in ro.description -%}
+        <p>{{ paragraph }}</p>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+  <div class="ro-flow">
+    {%- for stage in ro.stages -%}
+      {%- assign is_fork = false -%}
+      {%- if stage.nodes.size > 1 -%}
+        {%- assign is_fork = true -%}
+      {%- endif -%}
+      {%- unless forloop.first -%}
+        <div class="ro-arrow{% if is_fork %} ro-arrow--to-fork{% endif %}" aria-hidden="true"></div>
+      {%- endunless -%}
+      {%- if is_fork -%}
+        <div class="ro-fork">
+      {%- endif -%}
+      {%- for node in stage.nodes -%}
+        {%- assign branch_class = '' -%}
+        {%- if is_fork -%}
+          {%- if forloop.first -%}
+            {%- assign branch_class = ' ro-box--branch ro-box--branch-top' -%}
+          {%- elsif forloop.last -%}
+            {%- assign branch_class = ' ro-box--branch ro-box--branch-bottom' -%}
+          {%- endif -%}
+        {%- endif -%}
+        <div class="ro-box ro-accent--{{ node.accent | default: 'core' }}{{ branch_class }}">
+          <div class="ro-title">
+            {%- if node.icon -%}
+              <i class="ro-icon {{ node.icon }}" aria-hidden="true"></i>
+            {%- endif -%}
+            <span>{{ node.title }}</span>
+          </div>
+          {%- comment -%} each topic stays on one line; &nbsp; keeps a separator dot at the end of a line, never the start {%- endcomment -%}
+          {%- if node.topics -%}
+            <div class="ro-topics">
+              {%- for topic in node.topics -%}
+                <span class="ro-topic">{{ topic }}</span>
+                {%- unless forloop.last %}&nbsp;· {% endunless %}
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+          {%- if node.papers -%}
+            <div class="ro-papers">
+              {%- for paper in node.papers -%}
+                {% bibliography --group_by none --template research_chip --query @*[key={{paper}}] %}
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+      {%- if is_fork -%}
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</div>
