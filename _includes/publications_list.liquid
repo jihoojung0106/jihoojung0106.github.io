@@ -10,11 +10,7 @@
 
     var entries = Array.prototype.slice.call(list.querySelectorAll('.row[data-selected]'));
 
-    // clicking anywhere on the pill flips between the two modes
-    filter.addEventListener('click', function () {
-      var current = filter.querySelector('button[data-filter].active');
-      var mode = current && current.dataset.filter === 'all' ? 'selected' : 'all';
-
+    function applyFilter(mode) {
       filter.querySelectorAll('button[data-filter]').forEach(function (b) {
         var active = b.dataset.filter === mode;
         b.classList.toggle('active', active);
@@ -26,6 +22,16 @@
         var hide = mode === 'selected' && row.dataset.selected !== 'true';
         item.style.display = hide ? 'none' : '';
       });
+    }
+
+    var initial = filter.querySelector('button[data-filter].active');
+    applyFilter(initial ? initial.dataset.filter : 'selected');
+
+    // clicking anywhere on the pill flips between the two modes
+    filter.addEventListener('click', function () {
+      var current = filter.querySelector('button[data-filter].active');
+      var mode = current && current.dataset.filter === 'all' ? 'selected' : 'all';
+      applyFilter(mode);
     });
   });
 </script>
