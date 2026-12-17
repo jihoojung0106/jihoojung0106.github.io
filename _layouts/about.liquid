@@ -43,7 +43,11 @@ layout: default
       </div>
     {% endif %}
 
-    <div class="clearfix">{{ content }}</div>
+    {% comment %}
+      Anything in the page after an <!-- after-publications --> line is shown below the publication list.
+    {% endcomment %}
+    {% assign content_parts = content | split: '<!-- after-publications -->' %}
+    <div class="clearfix">{{ content_parts[0] }}</div>
 
     <!-- News -->
     {% if page.announcements and page.announcements.enabled %}
@@ -74,6 +78,10 @@ layout: default
       </div>
       {% include publication_legend.liquid %}
       {% include publications_list.liquid %}
+    {% endif %}
+
+    {% if content_parts.size > 1 %}
+      <div class="clearfix after-publications">{{ content_parts[1] }}</div>
     {% endif %}
 
     <!-- Social -->

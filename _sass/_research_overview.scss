@@ -54,8 +54,12 @@ $ro-line-w: 1.5px;
 }
 
 .research-overview {
-  clear: both;
   margin-bottom: 0;
+
+  // the heading and text may sit beside the floated profile photo; the boxes start below it
+  .ro-flow {
+    clear: both;
+  }
 
   .ro-tagline {
     margin: 0 0 1.1rem;
